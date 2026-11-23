@@ -1,0 +1,3 @@
+-- Schema: all 10 tables, PK/FK/NOT NULL/CHECK, partial UNIQUE
+-- Owner: Person 1 (US1)
+-- Status: TODO

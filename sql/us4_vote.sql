@@ -1,0 +1,3 @@
+-- US4: cast a vote
+-- Owner: Person 3
+-- Status: TODO

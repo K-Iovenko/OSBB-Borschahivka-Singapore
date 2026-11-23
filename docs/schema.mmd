@@ -1,0 +1,88 @@
+erDiagram
+    locations {
+        int location_id PK
+        varchar name
+        varchar address
+    }
+    people {
+        int person_id PK
+        varchar full_name
+    }
+    apartments {
+        int apartment_no PK
+    }
+    ownership {
+        int apartment_no PK,FK
+        int person_id PK,FK
+        date owned_from
+        date owned_to
+    }
+    meetings {
+        int meeting_no PK
+        int location_id FK
+        varchar status "planned/in_progress/finished/cancelled"
+        date meeting_date
+        timestamp voting_start
+    }
+    eligible_voters {
+        int meeting_no PK,FK
+        int apartment_no PK,FK
+        int person_id PK,FK
+    }
+    agenda_items {
+        int meeting_no PK,FK
+        int item_no PK
+        varchar title
+        varchar status "planned/open/closed"
+        int votes_for
+        int votes_against
+        int votes_abstain
+        varchar decision "accepted/rejected/postponed"
+        int closed_by FK
+        timestamp closed_at
+    }
+    proxies {
+        int proxy_id PK
+        int meeting_no FK
+        int apartment_no FK
+        int proxy_person_id FK
+        int grantor_person_id FK
+        varchar status "confirmed/unconfirmed"
+    }
+    registrations {
+        int meeting_no PK,FK
+        int apartment_no PK,FK
+        int person_id PK,FK
+        varchar role "owner/proxy"
+        timestamp registered_at
+        varchar status "active/annulled"
+        int proxy_id FK
+    }
+    votes {
+        int vote_id PK
+        int meeting_no FK
+        int item_no FK
+        int apartment_no FK
+        int person_id FK
+        varchar choice "for/against/abstain"
+        varchar status "active/annulled"
+        timestamp created_at
+    }
+    locations ||--o{ meetings : "hosts"
+    apartments ||--o{ ownership : ""
+    people ||--o{ ownership : ""
+    meetings ||--o{ agenda_items : ""
+    people ||--o{ agenda_items : "closed_by"
+    meetings ||--o{ eligible_voters : ""
+    apartments ||--o{ eligible_voters : ""
+    people ||--o{ eligible_voters : ""
+    meetings ||--o{ proxies : ""
+    apartments ||--o{ proxies : ""
+    people ||--o{ proxies : "representative"
+    people ||--o{ proxies : "grantor"
+    meetings ||--o{ registrations : ""
+    apartments ||--o{ registrations : ""
+    people ||--o{ registrations : ""
+    proxies |o--o{ registrations : "basis"
+    registrations ||--o{ votes : "casts"
+    agenda_items ||--o{ votes : "receives"

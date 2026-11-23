@@ -1,0 +1,3 @@
+-- US2: submit/confirm proxy, build eligibility snapshot
+-- Owner: Person 2
+-- Status: TODO

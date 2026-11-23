@@ -1,0 +1,3 @@
+-- Business rules: violation tests with expected error codes (one block per person)
+-- Owner: Persons 2, 3
+-- Status: TODO
