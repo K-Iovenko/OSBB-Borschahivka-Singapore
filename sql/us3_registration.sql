@@ -2,8 +2,8 @@
 -- Owner: Person 3
 -- Status: Done
 
--- INPUT: meeting 1, session 1, flat 1, person 1 (Марина)
--- Марина, кв. 1, збори 1, сесія 1 block A
+-- INPUT: meeting 1, session 1, flat 1, person 1 (Марина) 
+-- Марина, кв. 1, збори 1, сесія 1 block A OWNER
 INSERT INTO registrations (meeting_no, apartment_no, person_id, session_id, role, registered_at, status)
 SELECT 1, 1, 1, 1, 'owner', now(), 'active'
 WHERE EXISTS (SELECT 1 FROM eligible_voters
@@ -13,12 +13,12 @@ WHERE EXISTS (SELECT 1 FROM eligible_voters
 RETURNING meeting_no, apartment_no, person_id, session_id, role;
 
 
--- Ваня, кв. 2, збори 1, сесія 1, проксі block B
+-- Ваня, кв. 2, збори 1, сесія 1, block B  PROXY
 INSERT INTO registrations (meeting_no, apartment_no, person_id, session_id, role, registered_at, status, proxy_id)
 SELECT 1, 2, 2, 1, 'proxy', now(), 'active', p.proxy_id
 from proxies as p
-WHERE p.meeting_no = 1 AND p.apartment_no = 1 AND p.proxy_person_id = 2 AND p.status = 'confirmed'
-and not exists (select 1 from registrations where meeting_no = 1 AND apartment_no = 1 AND status = 'active')
+WHERE p.meeting_no = 1 AND p.apartment_no = 2 AND p.proxy_person_id = 2 AND p.status = 'confirmed'
+and not exists (select 1 from registrations where meeting_no = 1 AND apartment_no = 2 AND status = 'active')
 AND NOT EXISTS (SELECT 1 FROM registrations 
                   where meeting_no = 1 AND status ='active' and person_id = 2 and role  = 'proxy')
 RETURNING meeting_no, apartment_no, person_id, session_id, role, proxy_id;
@@ -57,6 +57,7 @@ UPDATE agenda_items SET status = 'open'
     AND status = 'planned' 
     and exists (select 1 from meetings where meeting_no = 1 and status = 'in_progress');
 UPDATE meetings SET status = 'cancelled'
+RETURNING meeting_no, item_no, status;
 WHERE meeting_no = 1 AND status = 'planned'
   AND (select count(DISTINCT apartment_no) from registrations where meeting_no = 1 and status = 'active') * 2 < (select count(DISTINCT apartment_no) from eligible_voters where meeting_no = 1 ) 
 RETURNING meeting_no, status;
