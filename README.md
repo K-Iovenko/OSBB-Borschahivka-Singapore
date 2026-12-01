@@ -15,7 +15,8 @@ docker compose up -d --wait
 ```
 
 On the **first start** (empty database) PostgreSQL automatically runs every file in `sql/init/` in alphabetical order:
-`01_schema.sql` → `02_demo_data.sql`. Check that there were no errors:
+`01_schema.sql` → `02_demo_data.sql` (small demo dataset: meeting 1 with its snapshot ready for registration,
+meeting 2 for the snapshot demo — see the header of `02_demo_data.sql`). Check that there were no errors:
 
 ```bash
 docker compose logs db
@@ -78,7 +79,11 @@ docker compose stop
 3. `sql/scripts/`: `us1_planning.sql` → `us2_proxies_snapshot.sql` → `us3_registration.sql` → `us4_vote.sql` →
    `us5_correct_vote.sql` → `us6_close_finalize.sql` (`end_to_end.sql` runs the whole process on the demo data)
 4. `sql/queries/`: `rules_tests.sql`, `queries.sql`, `transaction_demo.sql`, `concurrency_demo.md`
-5. Performance (run manually, not at start-up): `sql/perf/03_generator.sql`, then the index experiment in `sql/perf/`
+5. Performance (run manually, not at start-up): `sql/perf/03_generator.sql`, then the index experiment in `sql/perf/`.
+   **The generator empties all tables (TRUNCATE) and replaces the demo data with large data.**
+   - pgAdmin: Query Tool → *Open File* → `sql/perf/03_generator.sql` → **F5** (runs the whole file);
+   - or terminal: `docker exec -i osbb_postgres psql -U osbb_user -d osbb_db -v ON_ERROR_STOP=1 -f /project-sql/perf/03_generator.sql`;
+   - back to the demo data: `docker compose down -v` and `docker compose up -d --wait`.
 
 ## Repository layout
 
