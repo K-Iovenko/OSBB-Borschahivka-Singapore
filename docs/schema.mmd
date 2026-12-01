@@ -1,4 +1,31 @@
 erDiagram
+    apartments ||--o{ ownership : ""
+    people ||--o{ ownership : ""
+
+    meetings ||--o{ meeting_sessions : ""
+    locations ||--o{ meeting_sessions : ""
+
+    meetings ||--o{ proxies : ""
+    apartments ||--o{ proxies : ""
+    people ||--o{ proxies : "proxy_person"
+    people ||--o{ proxies : "grantor"
+
+    meetings ||--o{ eligible_voters : ""
+    apartments ||--o{ eligible_voters : ""
+    people ||--o{ eligible_voters : ""
+
+    meetings ||--o{ agenda_items : ""
+    people |o--o{ agenda_items : "closed_by"
+
+    meetings ||--o{ registrations : ""
+    apartments ||--o{ registrations : ""
+    people ||--o{ registrations : ""
+    meeting_sessions ||--o{ registrations : "session"
+    proxies |o--o{ registrations : "proxy_id"
+
+    agenda_items ||--o{ votes : "item"
+    registrations ||--o{ votes : "registration"
+
     locations {
         int location_id PK
         varchar name
@@ -19,27 +46,31 @@ erDiagram
     }
     meetings {
         int meeting_no PK
-        int location_id FK
-        varchar status "planned/in_progress/finished/cancelled"
+        varchar status
         date meeting_date
         timestamp voting_start
     }
-    eligible_voters {
-        int meeting_no PK,FK
-        int apartment_no PK,FK
-        int person_id PK,FK
+    meeting_sessions {
+        int session_id PK
+        int meeting_no FK
+        int location_id FK
     }
     agenda_items {
         int meeting_no PK,FK
         int item_no PK
         varchar title
-        varchar status "planned/open/closed"
+        varchar status
         int votes_for
         int votes_against
         int votes_abstain
-        varchar decision "accepted/rejected/postponed"
+        varchar decision
         int closed_by FK
         timestamp closed_at
+    }
+    eligible_voters {
+        int meeting_no PK,FK
+        int apartment_no PK,FK
+        int person_id PK,FK
     }
     proxies {
         int proxy_id PK
@@ -47,15 +78,16 @@ erDiagram
         int apartment_no FK
         int proxy_person_id FK
         int grantor_person_id FK
-        varchar status "confirmed/unconfirmed"
+        varchar status
     }
     registrations {
         int meeting_no PK,FK
         int apartment_no PK,FK
         int person_id PK,FK
-        varchar role "owner/proxy"
+        int session_id FK
+        varchar role
         timestamp registered_at
-        varchar status "active/annulled"
+        varchar status
         int proxy_id FK
     }
     votes {
@@ -64,25 +96,7 @@ erDiagram
         int item_no FK
         int apartment_no FK
         int person_id FK
-        varchar choice "for/against/abstain"
-        varchar status "active/annulled"
+        varchar choice
+        varchar status
         timestamp created_at
     }
-    locations ||--o{ meetings : "hosts"
-    apartments ||--o{ ownership : ""
-    people ||--o{ ownership : ""
-    meetings ||--o{ agenda_items : ""
-    people ||--o{ agenda_items : "closed_by"
-    meetings ||--o{ eligible_voters : ""
-    apartments ||--o{ eligible_voters : ""
-    people ||--o{ eligible_voters : ""
-    meetings ||--o{ proxies : ""
-    apartments ||--o{ proxies : ""
-    people ||--o{ proxies : "representative"
-    people ||--o{ proxies : "grantor"
-    meetings ||--o{ registrations : ""
-    apartments ||--o{ registrations : ""
-    people ||--o{ registrations : ""
-    proxies |o--o{ registrations : "basis"
-    registrations ||--o{ votes : "casts"
-    agenda_items ||--o{ votes : "receives"

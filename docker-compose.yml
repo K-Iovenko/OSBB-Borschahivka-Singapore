@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:18
+    container_name: osbb_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: osbb_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-osbb_password}
+      POSTGRES_DB: osbb_db
+    ports:
+      - "${POSTGRES_PORT:-55440}:5432"
+    volumes:
+      - osbb_pgdata:/var/lib/postgresql
+      - ./sql/init:/docker-entrypoint-initdb.d:ro
+      - ./sql:/project-sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U osbb_user -d osbb_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    container_name: osbb_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: student@osbb.local
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-osbb_pgadmin}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "${PGADMIN_PORT:-55441}:80"
+    volumes:
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  osbb_pgdata:
