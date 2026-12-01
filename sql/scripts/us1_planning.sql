@@ -1,0 +1,3 @@
+-- US1: create meeting, its sessions (places) and agenda items
+-- Owner: Person 1
+-- Status: TODO
