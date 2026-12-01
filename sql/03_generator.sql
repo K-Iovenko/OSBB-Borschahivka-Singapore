@@ -77,7 +77,7 @@ CROSS JOIN generate_series(1, 3) AS s;
 -- Кв. 51..100: зміна власника в середині періоду (перевірка знімка на дату)
 -- Кв. 101..200: один постійний власник
 INSERT INTO ownership (apartment_no, person_id, owned_from, owned_to)
-SELECT apt, apt, DATE '2018-01-10', NULL
+SELECT apt, apt, DATE '2018-01-10', NULL::DATE
 FROM generate_series(1, 50) AS apt
 UNION ALL
 SELECT apt, 200 + apt, DATE '2018-06-01', NULL
