@@ -1,6 +1,6 @@
 -- US5: correct a vote (annul old, insert new)
 -- Owner: Person 4
--- Status: 2/3 DONE (TODO: concurrent actions)
+-- Status: DONE
 
 BEGIN;
 
