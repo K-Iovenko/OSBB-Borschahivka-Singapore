@@ -29,6 +29,7 @@ SELECT
 FROM votes as v
 JOIN agenda_items as a 
 	ON a.item_no = v.item_no
+    AND a.meeting_no = v.meeting_no
 JOIN people as p 
 	ON p.person_id = v.person_id
 GROUP BY 
