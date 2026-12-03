@@ -15,6 +15,28 @@ LEFT JOIN registrations AS r
 GROUP BY m.meeting_no
 ORDER BY m.meeting_no;
 
+
+-- Q2. Results per agenda item
+-- One row = one closed agenda item: meeting, date, title,
+-- active votes for / against / abstain (counted from votes), decision
+SELECT a.meeting_no, m.meeting_date, a.item_no, a.title,
+       count(v.vote_id) FILTER (WHERE v.choice = 'for') AS votes_for,
+       count(v.vote_id) FILTER (WHERE v.choice = 'against') AS votes_against,  
+       count(v.vote_id) FILTER (WHERE v.choice = 'abstain') AS votes_abstain,
+       a.decision
+FROM agenda_items AS a
+JOIN meetings AS m
+     ON m.meeting_no = a.meeting_no
+LEFT JOIN votes AS v
+     ON v.meeting_no = a.meeting_no
+    AND v.item_no = a.item_no
+    AND v.status = 'active'
+WHERE a.status = 'closed' 
+GROUP BY a.meeting_no, m.meeting_date, a.item_no, a.title, a.decision
+ORDER BY a.meeting_no, a.item_no;
+
+
+
 -- Q4. Vote history
 -- One row = one apartment per agenda item: meeting_no, item_no, agenda title, voter name, number of corrections, choice history (oldest to newest), last changed timestamp
 
