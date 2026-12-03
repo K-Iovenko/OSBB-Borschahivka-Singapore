@@ -108,7 +108,7 @@ COMMIT;
 
 --Block A again - close item 1.2
 
-BEGIN
+BEGIN;
 
 SELECT status
 FROM agenda_items
