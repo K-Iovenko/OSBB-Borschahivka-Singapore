@@ -21,6 +21,10 @@ WHERE EXISTS (SELECT 1 FROM eligible_voters
               WHERE meeting_no = 1 AND apartment_no = 1 AND person_id = 1)
   AND NOT EXISTS (SELECT 1 FROM registrations
                   WHERE meeting_no = 1 AND apartment_no = 1 AND status = 'active')
+  and not exists (select 1 from meetings 
+              where meeting_no = 1 and status = 'cancelled')
+  and not exists (select 1 from meetings 
+              where meeting_no = 1 and status = 'finished')
 RETURNING meeting_no, apartment_no, person_id, session_id, role;
 -- 1b. Insert BLOCK A (Таня)                   → 1	7	7	2	"owner"
 INSERT INTO registrations (meeting_no, apartment_no, person_id, session_id, role, registered_at, status)
@@ -29,6 +33,10 @@ WHERE EXISTS (SELECT 1 FROM eligible_voters
               WHERE meeting_no = 1 AND apartment_no = 7 AND person_id = 7)
   AND NOT EXISTS (SELECT 1 FROM registrations
                   WHERE meeting_no = 1 AND apartment_no = 7 AND status = 'active')
+  and not exists (select 1 from meetings 
+              where meeting_no = 1 and status = 'cancelled')
+  and not exists (select 1 from meetings 
+              where meeting_no = 1 and status = 'finished')
 RETURNING meeting_no, apartment_no, person_id, session_id, role;
 -- 1c. Insert BLOCK B (Іван, proxy 7)          → 1	12	4	1	"proxy"	7
 INSERT INTO registrations (meeting_no, apartment_no, person_id, session_id, role, registered_at, status, proxy_id)
@@ -38,6 +46,10 @@ WHERE p.meeting_no = 1 AND p.apartment_no = 12 AND p.proxy_person_id = 4 AND p.s
 and not exists (select 1 from registrations where meeting_no = 1 AND apartment_no = 12 AND status = 'active')
 AND NOT EXISTS (SELECT 1 FROM registrations 
                   where meeting_no = 1 AND status ='active' and person_id = 4 and role  = 'proxy')
+  and not exists (select 1 from meetings 
+              where meeting_no = 1 and status = 'cancelled')
+  and not exists (select 1 from meetings 
+              where meeting_no = 1 and status = 'finished')
 RETURNING meeting_no, apartment_no, person_id, session_id, role, proxy_id;
 -- 1d. Insert BLOCK C (Петро replaces Івана)    → UPDATE 4 , INSERT 1	12	3	2	"owner"
 BEGIN;
@@ -52,6 +64,10 @@ WHERE EXISTS (SELECT 1 FROM eligible_voters
               WHERE meeting_no = 1 AND apartment_no = 12 AND person_id = 3)
   AND NOT EXISTS (SELECT 1 FROM registrations
                   WHERE meeting_no = 1 AND apartment_no = 12 AND status = 'active')
+      and not exists (select 1 from meetings 
+              where meeting_no = 1 and status = 'cancelled')
+  and not exists (select 1 from meetings 
+              where meeting_no = 1 and status = 'finished')
 RETURNING meeting_no, apartment_no, person_id, session_id, role;
 COMMIT;
 -- 1e. SELECT all registration to meeting 1 → 4 rows (2 identic flats)
