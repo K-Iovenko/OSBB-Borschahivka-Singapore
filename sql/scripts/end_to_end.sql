@@ -131,7 +131,7 @@ returning vote_id, apartment_no, choice;
 commit;
 
 -- ===== STEP 4 — US5 vote correction (Person 4) =====
--- TODO Person 4: Петро змінює 'against' → 'for' (старий голос annulled, новий active, одна транзакція)
+-- TODO Person 4: Таня змінює 'against' → 'for' (старий голос annulled, новий active, одна транзакція)
 BEGIN;
 
 SELECT status
