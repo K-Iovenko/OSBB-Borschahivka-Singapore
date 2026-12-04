@@ -136,31 +136,31 @@ BEGIN;
 
 SELECT status
 FROM agenda_items
-WHERE meeting_no = 4 AND item_no = 2
+WHERE meeting_no = 1 AND item_no = 1
 FOR UPDATE;
 
 SELECT role, status
 FROM registrations
-WHERE meeting_no = 4
-	AND apartment_no = 12
-	AND person_id = 3
-	AND status = 'active';
+WHERE meeting_no = 1
+  AND apartment_no = 7
+  AND person_id = 7
+  AND status = 'active';
 
 UPDATE votes
 SET status = 'annulled'
-WHERE meeting_no = 4
-	AND item_no = 2
-	AND person_id = 3
-	AND status = 'active'
-	AND choice <> 'for'
-	AND apartment_no = 12
+WHERE meeting_no = 1
+  AND item_no = 1
+  AND apartment_no = 7
+  AND person_id = 7
+  AND status = 'active'
+  AND choice <> 'for'
 RETURNING vote_id, choice;
 
 INSERT INTO votes (item_no, meeting_no, person_id, apartment_no, choice, created_at, status)
-VALUES (2, 4, 3, 12, 'for', now(), 'active');
+VALUES (1, 1, 7, 7, 'for', now(), 'active')
+RETURNING vote_id, apartment_no, choice, status;
 
 COMMIT;
-
 -- ===== STEP 5 — US6 close item, open next, finalize (Person 5) =====
 -- TODO Person 5: закрити 1.1 (рахує лише active голоси → decision), відкрити 1.2,
 --                голоси по 1.2 (можна повторно використати STEP 3), закрити 1.2, збори → finished
