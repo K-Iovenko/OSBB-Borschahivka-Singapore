@@ -131,7 +131,35 @@ returning vote_id, apartment_no, choice;
 commit;
 
 -- ===== STEP 4 — US5 vote correction (Person 4) =====
--- TODO Person 4: Таня змінює 'against' → 'for' (старий голос annulled, новий active, одна транзакція)
+-- TODO Person 4: Петро змінює 'against' → 'for' (старий голос annulled, новий active, одна транзакція)
+BEGIN;
+
+SELECT status
+FROM agenda_items
+WHERE meeting_no = 4 AND item_no = 2
+FOR UPDATE;
+
+SELECT role, status
+FROM registrations
+WHERE meeting_no = 4
+	AND apartment_no = 12
+	AND person_id = 3
+	AND status = 'active';
+
+UPDATE votes
+SET status = 'annulled'
+WHERE meeting_no = 4
+	AND item_no = 2
+	AND person_id = 3
+	AND status = 'active'
+	AND choice <> 'for'
+	AND apartment_no = 12
+RETURNING vote_id, choice;
+
+INSERT INTO votes (item_no, meeting_no, person_id, apartment_no, choice, created_at, status)
+VALUES (2, 4, 3, 12, 'for', now(), 'active');
+
+COMMIT;
 
 -- ===== STEP 5 — US6 close item, open next, finalize (Person 5) =====
 -- TODO Person 5: закрити 1.1 (рахує лише active голоси → decision), відкрити 1.2,
