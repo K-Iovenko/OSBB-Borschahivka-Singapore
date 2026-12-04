@@ -35,7 +35,24 @@ WHERE a.status = 'closed'
 GROUP BY a.meeting_no, m.meeting_date, a.item_no, a.title, a.decision
 ORDER BY a.meeting_no, a.item_no;
 
-
+-- Q3.Votes via representatives
+-- One row = one meeting (meeting_no).
+SELECT m.meeting_no,m.meeting_date,m.status AS meeting_status,
+	COUNT(v.vote_id) AS total_active_votes,
+	COUNT(v.vote_id) FILTER (WHERE r.role = 'proxy') AS proxy_votes,
+	COUNT(v.vote_id) FILTER (WHERE r.role = 'owner') AS owner_votes,
+	COALESCE(ROUND(100.0 * COUNT(v.vote_id) FILTER (WHERE r.role = 'proxy')/ NULLIF(COUNT(v.vote_id), 0),1),0.0) 
+	AS proxy_share_pct
+FROM meetings m
+LEFT JOIN votes v
+	ON v.meeting_no =m.meeting_no
+	AND v.status = 'active'
+LEFT JOIN registrations r
+	ON r.meeting_no = v.meeting_no
+	AND r.apartment_no = v.apartment_no
+	AND r.person_id = v.person_id
+GROUP BY m.meeting_no, m.meeting_date, m.status
+ORDER BY m.meeting_no;
 
 -- Q4. Vote history
 -- One row = one apartment per agenda item: meeting_no, item_no, agenda title, voter name, number of corrections, choice history (oldest to newest), last changed timestamp
