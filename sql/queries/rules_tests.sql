@@ -1,6 +1,6 @@
 -- Business rules: violation tests with expected error codes (one block per person)
 -- Owner: Persons 2, 3
--- Status: Person 3 - done Person 2 - todo
+-- Status: Person 3 - done Person 2 - done
 
 -- RULE: vote from unregistered person
 -- ENFORCED BY: FK votes (meeting_no, apartment_no, person_id) to registrations
@@ -37,3 +37,37 @@ VALUES (1, 1, 2, 1, 'owner', now(), 'active');
 -- BEFOREHAND: session 3 exists but belongs to meeting 2
 INSERT INTO registrations (meeting_no, apartment_no, person_id, session_id, role, registered_at, status) 
 VALUES (1, 3, 4, 3, 'owner', now(), 'active');
+
+--Person 2:
+
+-- RULE: a representative can hold at most one confirmed proxy per meeting
+-- (also prevents concurrent confirmation race for the same representative)
+-- ENFORCED BY: partial UNIQUE proxies (meeting_no, proxy_person_id) WHERE status = 'confirmed'
+-- EXPECTED: ERROR 23505 (unique_violation)
+-- BEFOREHAND: demo data already has proxy 7 (Петро -> Іван, flat 12, meeting 1) as 'confirmed';
+-- confirming proxy 8 (Оля -> Іван, flat 5, meeting 1) must fail
+UPDATE proxies
+SET status ='confirmed'
+WHERE proxy_id =8;
+
+-- RULE: proxy status must belong to allowed dictionary ('confirmed', 'unconfirmed')
+-- ENFORCED BY: CHECK (status IN ('confirmed', 'unconfirmed')) on proxies
+-- EXPECTED: ERROR 23514 (check_violation)
+-- BEFOREHAND: 'cancelled' is only allowed for meetings, never for proxies
+INSERT INTO proxies (proxy_id, meeting_no, apartment_no, proxy_person_id, grantor_person_id, status)
+VALUES (99,2,5,4,10,'cancelled');
+
+-- RULE: no duplicate entries in the voting-rights snapshot
+-- (protects against two secretaries generating a snapshot concurrently)
+-- ENFORCED BY: PK eligible_voters (meeting_no, apartment_no, person_id)
+-- EXPECTED: ERROR 23505 (unique_violation)
+-- BEFOREHAND: demo data already includes (1, 1, 1) Марина in the snapshot of meeting 1
+INSERT INTO eligible_voters (meeting_no, apartment_no, person_id)
+VALUES (1,1,1);
+
+-- RULE: proxy must reference an existing apartment
+-- ENFORCED BY: FK proxies (apartment_no) -> apartments (apartment_no)
+-- EXPECTED: ERROR 23503 (foreign_key_violation)
+-- BEFOREHAND: apartment 999 does not exist in apartments
+INSERT INTO proxies (proxy_id, meeting_no, apartment_no, proxy_person_id, grantor_person_id, status)
+VALUES (98,2,999,4,10,'unconfirmed');
