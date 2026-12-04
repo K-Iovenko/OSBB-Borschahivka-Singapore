@@ -26,6 +26,7 @@ WHERE EXISTS (SELECT 1 FROM eligible_voters
   and not exists (select 1 from meetings 
               where meeting_no = 1 and status = 'finished')
 RETURNING meeting_no, apartment_no, person_id, session_id, role;
+
 -- 1b. Insert BLOCK A (Таня)                   → 1	7	7	2	"owner"
 INSERT INTO registrations (meeting_no, apartment_no, person_id, session_id, role, registered_at, status)
 SELECT 1, 7, 7, 2, 'owner', now(), 'active'
@@ -179,3 +180,20 @@ rollback;
 ---------------------------------------------
 
 -- Alternative case: only Марина registered→ BLOCK D → meetings are cancelled as quorum is not achieved
+
+-- Alternative case: Insert BLOCK A (Марина) while meetings are cancelled   → zero rows
+-- run on a clean DB (reset.sql), then reset again
+UPDATE meetings SET status = 'cancelled'
+where meeting_no = 1;
+
+INSERT INTO registrations (meeting_no, apartment_no, person_id, session_id, role, registered_at, status)
+SELECT 1, 1, 1, 1, 'owner', now(), 'active'
+WHERE EXISTS (SELECT 1 FROM eligible_voters
+              WHERE meeting_no = 1 AND apartment_no = 1 AND person_id = 1)
+  AND NOT EXISTS (SELECT 1 FROM registrations
+                  WHERE meeting_no = 1 AND apartment_no = 1 AND status = 'active')
+  and not exists (select 1 from meetings 
+              where meeting_no = 1 and status = 'cancelled')
+  and not exists (select 1 from meetings 
+              where meeting_no = 1 and status = 'finished')
+RETURNING meeting_no, apartment_no, person_id, session_id, role;
