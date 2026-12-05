@@ -2,6 +2,7 @@
 -- Owner: Persons 2, 3
 -- Status: Person 3 - done Person 2 - done
 
+-- Person 3
 -- RULE: vote from unregistered person
 -- ENFORCED BY: FK votes (meeting_no, apartment_no, person_id) to registrations
 -- EXPECTED: ERROR 23503 (foreign key violation)

@@ -31,5 +31,5 @@ VALUES (2, 4, 3, 12, 'for', now(), 'active');
 
 COMMIT;
 
-SELECT * FROM votes WHERE person_id = 3
+SELECT * FROM votes WHERE person_id = 3;
 
