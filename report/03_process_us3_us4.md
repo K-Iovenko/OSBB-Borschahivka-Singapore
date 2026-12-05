@@ -26,6 +26,7 @@ returns 0 rows (a quiet refusal) instead of an error.
 | Rule | Database | Script | Evidence |
 | --- | --- | --- | --- |
 | Only a person from the meeting's snapshot may register as owner | — (no FK to `eligible_voters`) | `EXISTS` in `eligible_voters` (blocks A, C) | not in snapshot → 0 rows |
+| Registration only while the meeting is not `cancelled` / `finished` | — | `NOT EXISTS` on `meetings` (blocks A, B, C) | cancelled meeting → 0 rows |
 | One active registration per flat per meeting | partial UNIQUE `idx_unique_active_registration` | `NOT EXISTS` active row (A, B, C) | `rules_tests.sql` → 23505 |
 | The session belongs to this meeting | composite FK `(session_id, meeting_no)` → `meeting_sessions` | — | `rules_tests.sql` → 23503 |
 | Flat, person and proxy exist | FK → `apartments`, `people`, `proxies` | — | 23503 |
@@ -65,6 +66,7 @@ flat. It is taken from `proxies` by the script, not typed by the user, and it is
 | Annulled proxy Іван tries to vote | 0 rows | script (`status = 'active'`); the FK passes, because his registration row still exists |
 | Марина votes on item 1.1 a second time | ERROR 23505 `idx_unique_active_vote` → `ROLLBACK` | database |
 | Only one of 5 flats registered | meeting `cancelled` — not an error, the alternative outcome of the quorum rule | script (guarded `UPDATE`) |
+| Registration (block A) for a meeting that is already `cancelled` | 0 rows | script (`NOT EXISTS` meeting `cancelled` / `finished`) |
 
 ## 5. Limitations
 

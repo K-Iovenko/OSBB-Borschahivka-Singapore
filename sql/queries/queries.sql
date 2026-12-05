@@ -1,6 +1,6 @@
 -- Business queries Q1-Q4 (Q1 P3, Q2 P5, Q3 P2, Q4 P4)
 -- Owner: Persons 2-5
--- Status: Q1,Q4 - DONE, Q2,Q3 - TODO
+-- Status: DONE
 
 -- Q1. Turnout per meeting
 -- One row = one meeting: flats with voting rights, flats registered (active), turnout %
