@@ -4,7 +4,7 @@
 
 **Period:** 2026-11-16 – 2026-12-05.
 
-**Rule I followed:** I wrote, fixed, and ran the SQL schema (`01_schema.sql`) and my SQL scripts for US5, rollback, and Q4. Gemini provided skeletons with blanks, reviewed my DDL and queries, pointed out syntax and logic bugs, and explained transaction/locking behavior. When Gemini generated diagrams, synthetic data scripts, setup guides, or Markdown drafts directly at my request, they are listed below as AI-written.
+**Rule I followed:** I wrote, fixed, and ran the SQL schema (`01_schema.sql`) and my SQL scripts for US5, rollback, and Q4. Gemini provided skeletons with blanks, reviewed my DDL and queries, pointed out syntax and logic bugs, and explained transaction/locking behavior. When Gemini generated diagrams, synthetic data scripts, setup guides, or Markdown drafts directly at my request, they are listed below as AI-written. 
 
 ## 1. My schema and scripts — written by me, reviewed by Gemini
 
@@ -31,9 +31,9 @@
 
 **File:** `report/04_us5.md` ([date]).
 
-**My part:** I wrote the SQL schema (`01_schema_3.sql`), implemented and executed US5 (`COMMIT`), the `ROLLBACK` failure proof, Q4, and the `T1`/`T2` concurrency scenario on the demo database, verified all outputs and error codes (`23514`, `23505`), provided Person 3's section as a format reference, and edited the final Markdown file.
+**My part:** I wrote the SQL schema (`01_schema_3.sql`), implemented and executed US5 (`COMMIT`), the `ROLLBACK` failure proof, Q4, and the `T1`/`T2` concurrency scenario on the demo database, verified all outputs and error codes (`23514`, `23505`), and edited the final Markdown file.
 
-**Gemini's part:** drafted the English report section matching Person 3's structure and later reviewed my edited version for broken paths, naming inconsistencies, and missing elements.
+**Gemini's part:** drafted the English report section structure and later reviewed my edited version for broken paths, naming inconsistencies, and missing elements.
 
 **Corrections and clarifications Gemini made during my work:**
 - DDL syntax fixes in `01_schema_3.sql` (trailing comma in `votes`, duplicate `registrations` in `DROP TABLE`) and constraint design checks;
@@ -42,4 +42,4 @@
 - why Q4 must join `agenda_items` on the composite key `(meeting_no, item_no)` and filter `HAVING` on `status = 'annulled'`;
 - how `READ COMMITTED` + `SELECT ... FOR UPDATE` on `agenda_items` serializes US5 (`T1`) and US6 (`T2`) in both orders.
 
-**My check:** I read through the section, updated file paths and formatting, and verified every rule, error code, and sample output row against my pgAdmin runs and repository scripts.
+**My check:** I read through the section, updated file paths and formatting, and verified every rule, error code, and sample output row against my pgAdmin runs and repository scripts. 
