@@ -1,9 +1,14 @@
 # Contribution record
 
-| Student | Technical responsibility | Submitted artifact or section | Decision and verification |
-| --- | --- | --- | --- |
-| Iovenko Kyrylo | US3 registration + quorum, US4 voting; Docker environment and repository; end-to-end scenario | `sql/scripts/us3_registration.sql`, `us4_vote.sql`, `end_to_end.sql` (steps 0–3, assembly of steps 4–5, negative and alternative cases), `sql/queries/rules_tests.sql` (5 tests), Q1 in `queries.sql`, `sql/reset.sql`, `docker-compose.yml`, `report/03_process_us3_us4.md` | Guarded `INSERT … WHERE EXISTS / NOT EXISTS`; annul-then-insert in one transaction; quorum by flats (`count(DISTINCT) * 2 >=`); `FOR UPDATE` on the item row; meeting-status guard on registration. Verified: every block run on a clean demo DB (reset), expected results written in `end_to_end.sql`, rule tests hit 23503 / 23514 / 23505 |
-| Dmytro Polivko | | | |
-| Tymofii Parfeniuk | | | |
-| Andrii Maksymov | | | |
-| Volodymyr Lisnichenko | | | |
+
+
+|Student|Technical responsibility|Submitted artifact or section|Decision and verification|
+|-|-|-|-|
+|Iovenko Kyrylo|US3 registration + quorum, US4 voting; Docker environment and repository; end-to-end scenario|`sql/scripts/us3\_registration.sql`, `us4\_vote.sql`, `end\_to\_end.sql` (steps 0–3, assembly of steps 4–5, negative and alternative cases), `sql/queries/rules\_tests.sql` (5 tests), Q1 in `queries.sql`, `sql/reset.sql`, `docker-compose.yml`, `report/03\_process\_us3\_us4.md`|Guarded `INSERT … WHERE EXISTS / NOT EXISTS`; annul-then-insert in one transaction; quorum by flats (`count(DISTINCT) \* 2 >=`); `FOR UPDATE` on the item row; meeting-status guard on registration. Verified: every block run on a clean demo DB (reset), expected results written in `end\_to\_end.sql`, rule tests hit 23503 / 23514 / 23505|
+|Dmytro Polivko||||
+|Tymofii Parfeniuk|Database schema and diagram; US5 vote correction, transaction atomicity and concurrency checks; Q4 correction history|`sql/init/01\_schema.sql`, `sql/init/02\_demo\_data.sql` (extension: meetings 3–4), `sql/scripts/us5\_correct\_vote.sql`, `sql/queries/transaction\_demo.sql`, `end\_to\_end.sql` (step 4), Q4 in `sql/queries/queries.sql`, `sql/queries/concurrency\_demo.md`, `report/04\_us5.md`|11-table schema with `meeting\_sessions`, surrogate `vote\_id`, composite FK to `registrations` and partial UNIQUE `idx\_unique\_active\_vote`; `UPDATE` (`annulled`) strictly before `INSERT` (`active`) with `apartment\_no` and `choice <>` filters in one transaction; `SELECT … FOR UPDATE` on `agenda\_items` to serialize US5 (`T1`) and US6 (`T2`) under `READ COMMITTED`; Q4 composite join on `(meeting\_no, item\_no)` and `HAVING` on `annulled`. Verified: `COMMIT` preserves history (`annulled` + `active`), invalid choice hits 23514 and `ROLLBACK` restores old vote, `T1`/`T2` lock wait observed via `pg\_stat\_activity` in both orders, Q4 verified on demo data|
+|Andrii Maksymov||||
+|Volodymyr Lisnichenko|US2 proxies and voting-rights snapshot; demo data verification; rules violation tests(proxies and snapshot);Q3 proxy votes share.|sql/scripts/us2\_proxies\_snapshot.sql,sql/queries/rules\_tests.sql (Person 2 block, 4 tests);, Q3 in sql/queries/queries.sql,report/02\_us2\_proxies\_snapshot.md,ai\_logs/lisnichenko.md|Guarded INSERT ... SELECT and UPDATE on proxies with verification date;half-open ownership date boundary (owned\_from <= meeting\_date AND (owned\_to IS NULL OR owned\_to > meeting\_date));atomic transaction for snapshot generation (INSERT INTO eligible\_voters with NOT EXISTS) and downgrading former owners' confirmed proxies to unconfirmed; Q3 uses LEFT JOIN on composite (meeting\_no, apartment\_no, person\_id) with active filter in ON and NULLIF/COALESCE for division-by-zero safety. Verified: all US2 blocks executed on clean demo DB via Docker; meeting 2 snapshot produced exactly 7 eligible voters;rules tests cleanly hit 23505, 23514,23503; Q3 returned 25.0% for meeting 3 and 0.0% for meetings 1, 2, and 4|
+
+
+

@@ -2,7 +2,15 @@
 
 Owner: Person 4
 
-## Сase 1: T1 Starts First (Vote Correction Completes Before Closing)
+Demo subject: Agenda item 4.2 with `status = 'open'`
+
+Initial votes: `1 for`, `1 against`, `1 abstain`
+
+Expected results: 
+* Case 1: `decision = 'rejected'` (1:2:0 ratio)
+* Case 2: `decision = 'postponed'` (1:1:1 ratio)
+
+## Case 1: T1 Starts First (Vote Correction Completes Before Closing)
 
 | Step | T1 (US5: Petro changes vote) | T2 (US6: Secretary closes item) | Observer (3rd session) |
 | --- | --- | --- | --- |
