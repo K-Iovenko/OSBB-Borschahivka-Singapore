@@ -26,6 +26,8 @@ Claude also gave hints and reviews. When Claude wrote a file itself, it is liste
 | 12-01 | «закинь в ініт міні генератор даних, а в перф — здоровий» | `sql/init/02_demo_data.sql` (first version; later extended by Tymofii) | loaded it, ran all US3/US4 blocks and tests on it |
 | 12-02 | «а ресет як в А3?» | `sql/reset.sql` | ran it from the terminal, checked 11 people and 0 registrations |
 | 11-30 … 12-03 | team pastes, status and task split | `docs/team_paste.md` (draft), status / plan pastes for the team chat, `docs/person3_us3_us4_reference.md` (deleted later) | edited the names and roles; the reference file was removed because it held an old version of my code |
+| 12-06 | «напиши титулку, швидкий гайд як запустити, пояснення кожної таблиці з нашого доксу» | `report/00_overview.md`, `report/README.md` | I gave the domain and scope text; Claude wrote the section from it, the team doc and the schema; checked every table row against `01_schema.sql` |
+| 12-06 | «склади повний репорт у пдфі», «виправ дрібні одруки, видали плейсхолдери, збери діскложури в один» | `report/OSBB_report.pdf`, `report/07_ai_disclosure.md` (the five AI logs joined without changes); typo fixes in `report/02_*.md`, `report/04_us5.md`, `ai_logs/lisnichenko.md`, `ai_logs/parfeniuk.md`, `end_to_end.sql` comments | read the PDF page by page; the corrections in the US2 rules table were checked against the schema (CHECK and partial UNIQUE on `proxies`) |
 
 ## 3. Report section
 

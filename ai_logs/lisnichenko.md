@@ -4,7 +4,9 @@
 
 **Period:** 2026-11-16 – 2026-12-05.
 
-**Rule I followed:**Gemini generated SQL skeletons with comments and placeholders following our team conventions (01\_schema.sql, 02\_demo\_data.sql, and the 04\_us5.md report style), explained edge cases in negative tests and date boundaries, and reviewed my queries. I filled in the SQL logic and demo IDs myself, ran all scripts, queries, and rule tests independently on a clean Docker PostgreSQL database, fixed bugs, and verified every output and error code.1. My schema and scripts — written by me, reviewed by Gemini.
+**Rule I followed:** Gemini generated SQL skeletons with comments and placeholders following our team conventions (01\_schema.sql, 02\_demo\_data.sql, and the 04\_us5.md report style), explained edge cases in negative tests and date boundaries, and reviewed my queries. I filled in the SQL logic and demo IDs myself, ran all scripts, queries, and rule tests independently on a clean Docker PostgreSQL database, fixed bugs, and verified every output and error code.
+
+## 1\. My schema and scripts — written by me, reviewed by Gemini
 
 |Date|What I asked (original prompt, shortened)|Affected files|What Gemini did|How I checked|
 |-|-|-|-|-|

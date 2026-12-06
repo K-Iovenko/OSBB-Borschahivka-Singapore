@@ -1,16 +1,16 @@
 # Process: proxies, voting rights snapshot and representative voting (US2, Q3)
 
 Author: Volodymyr Lisnichenko (Person 2)
-Scripts: sql/scripts/us2\_proxies\_snapshot.sql, sql/queries/queries.sql ,sql/queries/rules\_tests.sql.
-All results below are from the universal demo data (meeting 1 planned with snapshot ready, meeting 2 planned without snapshot, meeting 3 finished , meeting 4 in\_progress ).
+Scripts: sql/scripts/us2\_proxies\_snapshot.sql, sql/queries/queries.sql, sql/queries/rules\_tests.sql.
+All results below are from the universal demo data (meeting 1 planned with snapshot ready, meeting 2 planned without snapshot, meeting 3 finished, meeting 4 in\_progress).
 
 ## 1\. What the scripts do
 
-**US5 — correcting a vote before the item closes**
+**US2 — proxies and the voting-rights snapshot**
 
 |Step|Action|Result on demo data (meeting 2, flat 3 and flat 12)|
 |-|-|-|
-|1|Co-owners submits proxy prior to the meeting(Андрій, flat 3 to Іван; Петро, flat 12 to Степан)|INSERT 2 rows (status = 'unconfirmed')|
+|1|Co-owners submit proxies prior to the meeting (Андрій, flat 3 to Іван; Петро, flat 12 to Степан)|INSERT 2 rows (status = 'unconfirmed')|
 |2|Secretary verifies meeting status(planned),active ownership on check date, single proxy per co-owner, single foreign flat limit per representative, and grantor <> proxy|UPDATE 2 rows (status = 'confirmed')|
 |3|Generate immutable voting rights snapshot (eligible\_voters) on the day of meeting 2 prior to registration|INSERT 7 rows (5 flats: flats 1, 3, 5, 7, 12)|
 |4|Downgrade confirmed proxies whose grantors are absent from the snapshot (Петро sold flat 12 before meeting 2)|UPDATE 1 row (proxy #13 status = 'unconfirmed')|
@@ -22,10 +22,10 @@ All results below are from the universal demo data (meeting 1 planned with snaps
 |Rule|Database|Script|Evidence|
 |-|-|-|-|
 |Meeting must be planned when issuing/confirming proxies|—|WHERE m.status = 'planned' in INSERT and UPDATE|Late submission on meeting 4 (in\_progress) — 0 rows affected|
-|Grantor must be an owner or co-owner on verification date|FK (apartment\_no, person\_id) via ownership existence|EXISTS on ownership with half-open interval owned\_from <= date AND (owned\_to IS NULL OR owned\_to > date)|Non-owner (Іван for flat 12) — 0 rows updated|
+|Grantor must be an owner or co-owner on verification date|— (FKs only check that the flat and the person exist)|EXISTS on ownership with half-open interval owned\_from <= date AND (owned\_to IS NULL OR owned\_to > date)|Non-owner (Іван for flat 12) — 0 rows updated|
 |Representative represents at most one foreign flat per meeting|Partial UNIQUE (meeting\_no, proxy\_person\_id) WHERE status = 'confirmed' on proxies|NOT EXISTS in UPDATE proxies checking existing confirmed proxy|Direct UPDATE of proxy 8 (Іван already confirmed for flat 12 on meeting 1) — 23505|
-|Co-owner has at most one confirmed proxy per flat per meeting|—|NOT EXISTS filtering grantor\_person\_id with status = 'confirmed'|Second proxy from Андрій for flat 3 — 0 rows updated|
-|Principal cannot be their own representative (grantor <> proxy)|—|Filter p.grantor\_person\_id <> p.proxy\_person\_id in INSERT and UPDATE|Self-proxy (Ніна to Ніна) — 0 rows inserted|
+|Co-owner has at most one confirmed proxy per flat per meeting|Partial UNIQUE (apartment\_no, grantor\_person\_id, meeting\_no) WHERE status = 'confirmed' on proxies|NOT EXISTS filtering grantor\_person\_id with status = 'confirmed'|Second proxy from Андрій for flat 3 — 0 rows updated|
+|Principal cannot be their own representative (grantor <> proxy)|CHECK (proxy\_person\_id <> grantor\_person\_id)|Filter p.grantor\_person\_id <> p.proxy\_person\_id in INSERT and UPDATE|Self-proxy (Ніна to Ніна) — 0 rows inserted|
 |Voting rights snapshot is generated once and immutable|Composite PK (meeting\_no, apartment\_no, person\_id) on eligible\_voters|NOT EXISTS in INSERT INTO eligible\_voters checking if meeting snapshot already exists|Re-running snapshot script — 0 rows inserted; direct duplicate insert — 23505|
 |Proxy status values restricted to domain dictionary|CHECK (status IN ('confirmed', 'unconfirmed'))|—|Inserting proxy with status 'cancelled' — 23514|
 |Apartment must exist in building registry|FK proxies.apartment\_no -> apartments.apartment\_no|—|Inserting proxy for flat 999 — 23503|
@@ -67,7 +67,7 @@ All results below are from the universal demo data (meeting 1 planned with snaps
 |3|2026-02-15|finished|8|2|6|25.0|
 |4|2026-03-18|in\_progress|7|0|7|0.0|
 
-## 5\. Negative and alternative cases
+## 4\. Negative and alternative cases
 
 |Scenario|Input / Action|Expected Result|Actual Result on Demo Data|
 |-|-|-|-|
@@ -79,9 +79,9 @@ All results below are from the universal demo data (meeting 1 planned with snaps
 |Multiple co-owners issue proxies|Flat 3: Андрій issues #11 (Іван), Олена issues #12 (Оксана)|Both proxies confirmed|Both updated to confirmed; US3 registration handles priority|
 |Owner sells flat prior to meeting|Петро issues proxy #13 on 2026-03-15, sells flat on 2026-03-20|Proxy revoked upon snapshot|Proxy #13 updated from confirmed to unconfirmed|
 
-## 6\. Limitations
+## 5\. Limitations
 
-In plain SQL scripts (without a DO $$ ... $$ block or stored procedures), conditional business rules (such as grantor <> proxy or maximum one confirmed proxy per co-owner) rely on guarded WHERE clauses returning 0 affected rows rather than raising explicit custom exception messages.
+In plain SQL scripts (without a `DO $$ ... $$` block or stored procedures), conditional business rules (such as grantor <> proxy or maximum one confirmed proxy per co-owner) rely on guarded WHERE clauses returning 0 affected rows rather than raising explicit custom exception messages.
 
 
 
