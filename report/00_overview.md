@@ -1,9 +1,9 @@
 # ОСББ: meeting and decision record — «Borshchahivka or Singapore»
 
-**Course:** Databases, Kyiv School of Economics, autumn 2026 — final team project, topic 03
-**Practical group:** 4
-**DBMS:** PostgreSQL 18 (Docker image `postgres:18`), pgAdmin 4
-**Repository:** https://github.com/K-Iovenko/OSBB-Borschahivka-Singapore
+**Course:** Databases, Kyiv School of Economics, autumn 2026 — final team project, topic 03\
+**Practical group:** 4\
+**DBMS:** PostgreSQL 18 (Docker image `postgres:18`), pgAdmin 4\
+**Repository:** https://github.com/K-Iovenko/OSBB-Borschahivka-Singapore\
 **Date:** December 2026
 
 | # | Team member | Role | User story / part |
@@ -15,6 +15,7 @@
 | 5 | Dmytro Polivko | Person 5 | US6 — closing items and finalizing the protocol; Q2; performance |
 
 **Contents**
+
 0. Overview: domain, scope, quick start, data model (this section)
 1. US1 — planning a meeting, sessions and agenda
 2. US2 — proxies, voting-rights snapshot and representative voting
@@ -33,6 +34,7 @@ a decision record whose result can be traced back to the eligible participants a
 challenge is to preserve what was true **for that meeting**, even if ownership or representation changes later.
 
 **Scope: the meeting lifecycle**
+
 1. Planning a meeting and its agenda (US1).
 2. Registering proxies, taking the voting-rights snapshot, preparing representative voting (US2).
 3. Registering presence (US3).
@@ -43,6 +45,7 @@ challenge is to preserve what was true **for that meeting**, even if ownership o
 A meeting has several agenda items: a few in the demo data, many in the large generated data set.
 
 **Team rules (our decisions, a teaching simplification)**
+
 - **Eligibility.** A person may vote for a flat if they own it on the meeting date:
   `owned_from <= meeting_date AND (owned_to IS NULL OR owned_to > meeting_date)`.
   A flat acquired on the day of the meeting gives the right to vote; the seller loses it on that day.
