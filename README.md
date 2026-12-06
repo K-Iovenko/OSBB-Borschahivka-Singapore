@@ -81,7 +81,8 @@ docker compose stop
 4. `sql/queries/`: `rules_tests.sql`, `queries.sql`, `transaction_demo.sql`, `concurrency_demo.md`
 5. Performance (run manually, not at start-up): `sql/perf/03_generator.sql`, then the index experiment in `sql/perf/`.
    **The generator empties all tables (TRUNCATE) and replaces the demo data with large data.**
-   - pgAdmin: Query Tool → *Open File* → `sql/perf/03_generator.sql` → **F5** (runs the whole file);
+   - pgAdmin: copy the contents of `sql/perf/03_generator.sql` into the Query Tool → **F5** (runs the whole file);
+     pgAdmin's *Open File* dialog does not see the project folder (pgAdmin runs in its own container);
    - or terminal: `docker exec -i osbb_postgres psql -U osbb_user -d osbb_db -v ON_ERROR_STOP=1 -f /project-sql/perf/03_generator.sql`;
    - back to the demo data: `docker compose down -v` and `docker compose up -d --wait`.
 

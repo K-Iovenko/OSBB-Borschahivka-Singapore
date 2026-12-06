@@ -79,7 +79,8 @@ automatically.
 
 1. **pgAdmin:** http://127.0.0.1:55441 → server **OSBB project** → database password `osbb_password`
    (login, if asked: `student@osbb.local` / `osbb_pgadmin`).
-2. **End-to-end scenario:** Query Tool → *Open File* → `sql/scripts/end_to_end.sql` → run block by block
+2. **End-to-end scenario:** open `sql/scripts/end_to_end.sql` in your editor, copy its contents into the pgAdmin Query Tool
+   (pgAdmin runs in its own container and its *Open File* dialog does not see the project folder) → run block by block
    (select a block → F5). The scenario goes from registration to the finished protocol of meeting 1.
 3. **Reset to the demo data** (after a run or after the large data generator):
 
