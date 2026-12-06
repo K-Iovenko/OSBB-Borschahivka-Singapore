@@ -220,3 +220,7 @@ guarded updates. Nothing was written into the repository from it except the meet
 **Claude's part:** gave the section skeleton with my numbers in the tables, translated and shortened my explanations into English, and checked the final file.
 
 **My check:** I compared every number in the section with my own pgAdmin runs.
+
+---
+
+**Presentation.** The slides (`report/OSBB_presentation.pptx`) were composed by Claude (claude.ai) at Kyrylo Iovenko's request, using only the texts, data and checked results from our report sections and the diagram from `docs/schema.drawio`; no new facts were added. The team reviewed the slides.
