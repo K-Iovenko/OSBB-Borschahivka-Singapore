@@ -119,7 +119,7 @@ where r.meeting_no = 1 and r.person_id = 3 and r.status = 'active' and r.apartme
         where a.meeting_no = r.meeting_no AND a.item_no = 1 AND a.status = 'open')
 returning vote_id, apartment_no, choice;
 commit;
--- 3c. Таня   (кв. 7)  "against"  → 19	7	"against"   (цей голос виправить US5)
+-- 3c. Таня   (кв. 7)  "against"  → 19	7	"against"   (Will be corrected by US5)
 begin;
 select status from agenda_items where meeting_no = 1 and item_no = 1 for update;
 insert into votes (meeting_no, item_no, apartment_no, person_id, choice, status, created_at)
@@ -146,7 +146,7 @@ commit;
 -- Ivan has anulled status as his place was taken by Petro before the voting started
 
 
--- 3e Марина (кв. 1)  'for' →  error
+-- 3e Марина (кв. 1)  'for' →  error  2ND TIME
 begin;
 select status from agenda_items where meeting_no = 1 and item_no = 1 for update;
 insert into votes (meeting_no, item_no, apartment_no, person_id, choice, status, created_at)
@@ -200,9 +200,9 @@ RETURNING vote_id, apartment_no, choice, status;
 COMMIT;
 -- ===== STEP 5 — US6 close item, open next, finalize (Person 5) =====
 
--- TODO Person 5: close 1.1 (рахує лише active голоси → decision), відкрити 1.2,
---                голоси по 1.2 (можна повторно використати STEP 3), закрити 1.2, збори → finished
---Block A - close item 1.1 (ONE transaction)
+-- TODO Person 5: close 1.1 (counts active votes → decision), opens 1.2,
+-- STEP 3 can be used again, close 1.2, meetings → finished
+-- Block A - close item 1.1 (ONE transaction)
 
 BEGIN;
 
