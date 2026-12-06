@@ -29,7 +29,7 @@
 
 ## 3. Report section
 
-**File:** `report/04_us5.md` ([date]).
+**File:** `report/04_us5.md` (2026-12-04).
 
 **My part:** I wrote the SQL schema (`01_schema_3.sql`), implemented and executed US5 (`COMMIT`), the `ROLLBACK` failure proof, Q4, and the `T1`/`T2` concurrency scenario on the demo database, verified all outputs and error codes (`23514`, `23505`), and edited the final Markdown file.
 

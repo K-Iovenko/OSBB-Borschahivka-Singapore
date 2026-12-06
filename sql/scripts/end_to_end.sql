@@ -168,7 +168,7 @@ rollback;
 
 
 -- ===== STEP 4 — US5 vote correction (Person 4) =====
--- TODO Person 4: Таня змінює 'against' → 'for' (старий голос annulled, новий active, одна транзакція)
+-- Таня змінює 'against' → 'for' (старий голос annulled, новий active, одна транзакція)
 BEGIN;
 
 SELECT status
@@ -200,8 +200,8 @@ RETURNING vote_id, apartment_no, choice, status;
 COMMIT;
 -- ===== STEP 5 — US6 close item, open next, finalize (Person 5) =====
 
--- TODO Person 5: close 1.1 (counts active votes → decision), opens 1.2,
--- STEP 3 can be used again, close 1.2, meetings → finished
+-- close 1.1 (counts active votes → decision), open 1.2,
+-- votes on 1.2, close 1.2, meeting → finished
 -- Block A - close item 1.1 (ONE transaction)
 
 BEGIN;
